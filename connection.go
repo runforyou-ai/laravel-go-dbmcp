@@ -12,7 +12,7 @@ const (
 	// DefaultConnectionName 是 ConfigureReadOnly 注册的 Laravel 命名只读数据库连接名。
 	DefaultConnectionName = "dbmcp"
 	// DefaultDatabaseURLEnv 是只读数据库 DSN 的默认环境变量名。
-	DefaultDatabaseURLEnv = "OPS_DATABASE_URL"
+	DefaultDatabaseURLEnv = "OPS_DB_URL"
 
 	defaultReadOnlyMaxConns = 2
 )
@@ -20,7 +20,7 @@ const (
 // ReadOnlyOptions 控制连接层只读数据库连接的参数。
 type ReadOnlyOptions struct {
 	ConnectionName string        // 注册到 config.Database.Connections 的连接名，默认 "dbmcp"
-	URLEnv         string        // 读取只读数据库 URL 的环境变量名，默认 "OPS_DATABASE_URL"
+	URLEnv         string        // 读取只读数据库 URL 的环境变量名，默认 "OPS_DB_URL"
 	QueryTimeout   time.Duration // 连接层单条查询超时，默认 3s
 	LockTimeout    time.Duration // 连接层锁等待超时，默认 500ms
 	MaxConnections int           // 连接池最大连接数，默认 2
@@ -65,7 +65,7 @@ func ReadOnlyConnection(rawURL string, configure ...func(*ReadOnlyOptions)) conf
 }
 
 // ConfigureReadOnly 直接传给 laravel.Options.Configure，注册默认只读命名连接（"dbmcp"）。
-// 优先使用 OPS_DATABASE_URL，未设置时回退到 cfg.Database.URL；两者均为空时不注册。
+// 优先使用 OPS_DB_URL，未设置时回退到 cfg.Database.URL；两者均为空时不注册。
 func ConfigureReadOnly(cfg *config.Config, env *config.Env) {
 	Configure()(cfg, env)
 }

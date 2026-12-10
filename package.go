@@ -28,9 +28,9 @@ import (
 )
 
 const (
-	DefaultPath      = "/ops/mcp"
-	DefaultRouteName = "ops.mcp"
-	DefaultTokenEnv  = "OPS_TOKEN"
+	DefaultPath      = "/ops/db/mcp"
+	DefaultRouteName = "ops.db.mcp"
+	DefaultTokenEnv  = "OPS_DB_TOKEN"
 	DefaultPrefix    = "ops_"
 
 	defaultQueryTimeout = 3 * time.Second
@@ -44,9 +44,9 @@ const (
 type Config struct {
 	Name          string              // MCP Server 名称，留空时默认 "<APP_NAME>-dbmcp"
 	Instructions  string              // MCP Server 使用说明
-	Path          string              // 注册的裸路由路径，默认 "/ops/mcp"
-	RouteName     string              // 路由名称，默认 "ops.mcp"
-	TokenEnv      string              // 读取静态 Bearer 令牌的环境变量名，默认 "OPS_TOKEN"
+	Path          string              // 注册的裸路由路径，默认 "/ops/db/mcp"
+	RouteName     string              // 路由名称，默认 "ops.db.mcp"
+	TokenEnv      string              // 读取静态 Bearer 令牌的环境变量名，默认 "OPS_DB_TOKEN"
 	Token         string              // 显式指定的静态 Bearer 令牌；非空时优先于 TokenEnv
 	Connection    string              // Laravel 命名数据库连接名；留空时优先使用 "dbmcp"，未注册则回退默认连接
 	ToolPrefix    string              // 内置工具名前缀，默认 "ops_"（生成 ops_db_tables、ops_db_query）

@@ -97,7 +97,7 @@ func callMCP(t *testing.T, client *laraveltest.Client, token string, body map[st
 	if token != "" {
 		req = req.WithHeader("Authorization", "Bearer "+token)
 	}
-	resp := req.PostBody("/ops/mcp", "application/json", payload)
+	resp := req.PostBody("/ops/db/mcp", "application/json", payload)
 	resp.AssertStatus(http.StatusOK)
 
 	var out map[string]any
@@ -111,17 +111,17 @@ func TestAuthAndDisabledState(t *testing.T) {
 	t.Parallel()
 
 	disabled := newSQLiteTestClient(t, nil)
-	disabled.PostJSON("/ops/mcp", map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).
+	disabled.PostJSON("/ops/db/mcp", map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).
 		AssertStatus(http.StatusNotFound)
 
 	client := newSQLiteTestClient(t, map[string]string{
-		"OPS_TOKEN": "secret-ops-token",
+		"OPS_DB_TOKEN": "secret-ops-token",
 	})
-	client.PostJSON("/ops/mcp", map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).
+	client.PostJSON("/ops/db/mcp", map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).
 		AssertStatus(http.StatusUnauthorized).
 		AssertHeader("WWW-Authenticate", "Bearer")
 	client.WithHeader("Authorization", "Bearer wrong-token").
-		PostJSON("/ops/mcp", map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).
+		PostJSON("/ops/db/mcp", map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).
 		AssertStatus(http.StatusUnauthorized)
 
 	res := callMCP(t, client, "secret-ops-token", map[string]any{
@@ -142,7 +142,7 @@ func TestAuthAndDisabledState(t *testing.T) {
 func TestDBTablesIntrospection(t *testing.T) {
 	t.Parallel()
 
-	client := newSQLiteTestClient(t, map[string]string{"OPS_TOKEN": "tok"})
+	client := newSQLiteTestClient(t, map[string]string{"OPS_DB_TOKEN": "tok"})
 
 	listRes := callMCP(t, client, "tok", map[string]any{
 		"jsonrpc": "2.0",
@@ -185,7 +185,7 @@ func TestDBTablesIntrospection(t *testing.T) {
 func TestDBQueryTruncationAndReadOnly(t *testing.T) {
 	t.Parallel()
 
-	client := newSQLiteTestClient(t, map[string]string{"OPS_TOKEN": "tok"}, func(cfg *dbmcp.Config) {
+	client := newSQLiteTestClient(t, map[string]string{"OPS_DB_TOKEN": "tok"}, func(cfg *dbmcp.Config) {
 		cfg.MaxCellLen = 30
 		cfg.DefaultLimit = 2
 	})
@@ -261,7 +261,7 @@ func TestSQLiteRefusesWithoutReadOnlyConnection(t *testing.T) {
 	}
 	client := laraveltest.New(t, opts, laraveltest.Env(map[string]string{
 		"DATABASE_URL": "sqlite:" + dbPath,
-		"OPS_TOKEN":    "tok",
+		"OPS_DB_TOKEN": "tok",
 	}))
 
 	res := callMCP(t, client, "tok", map[string]any{
@@ -287,7 +287,7 @@ func TestRegisterCustomTools(t *testing.T) {
 		Pong bool `json:"pong"`
 	}
 
-	client := newSQLiteTestClient(t, map[string]string{"OPS_TOKEN": "tok"}, func(cfg *dbmcp.Config) {
+	client := newSQLiteTestClient(t, map[string]string{"OPS_DB_TOKEN": "tok"}, func(cfg *dbmcp.Config) {
 		cfg.RegisterTools = func(s *mcp.Server) {
 			mcp.AddTool(s, &mcp.Tool{
 				Name:        "ops_ping",
@@ -343,18 +343,18 @@ func TestReadOnlyConnectionInitPerDialect(t *testing.T) {
 		})
 	}
 
-	// 验证 ConfigureReadOnly 优先读取 OPS_DATABASE_URL，未配置时回退 cfg.Database.URL。
+	// 验证 ConfigureReadOnly 优先读取 OPS_DB_URL，未配置时回退 cfg.Database.URL。
 	cfg := &config.Config{
 		Database: config.Database{
 			Connection: config.Connection{URL: "postgres://primary/app"},
 		},
 	}
 	dbmcp.ConfigureReadOnly(cfg, config.NewEnv(map[string]string{
-		"OPS_DATABASE_URL": "postgres://ro@primary/app",
+		"OPS_DB_URL": "postgres://ro@primary/app",
 	}))
 	got, ok := cfg.Database.Connections[dbmcp.DefaultConnectionName]
 	if !ok || got.URL != "postgres://ro@primary/app" {
-		t.Fatalf("expected OPS_DATABASE_URL to take precedence, got %#v", got)
+		t.Fatalf("expected OPS_DB_URL to take precedence, got %#v", got)
 	}
 }
 
